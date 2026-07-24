@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coiffure Nefdt — Persönliche Coiffure in Sevelen</title>
+<meta name="description" content="Coiffure Nefdt in Sevelen SG. Persönliche Beratung, sorgfältige Schnitte, Farbe und Pflege bei Connie. Jetzt online Termin buchen." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#211a1d;
+  --espresso:#2a2125;
+  --espresso-2:#332830;
+  --ivory:#f7f1e9;
+  --porcelain:#efe5d8;
+  --blush:#e7c8bf;
+  --blush-soft:#f0dcd5;
+  --brass:#bd8a52;
+  --brass-deep:#a06f39;
+  --rose:#a9636a;
+  --line:rgba(33,26,29,.14);
+  --line-light:rgba(247,241,233,.16);
+  --shadow:0 22px 60px -30px rgba(33,26,29,.55);
+  --r:14px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Instrument Sans",system-ui,sans-serif;
+  background:var(--ivory);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:400;line-height:1.05;letter-spacing:-.01em}
+
+.wrap{width:min(1200px,92vw);margin-inline:auto}
+.eyebrow{
+  font-family:"Space Mono",monospace;
+  font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--brass-deep);display:inline-flex;align-items:center;gap:.7em;
+}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--brass)}
+.section{padding:clamp(4.5rem,10vw,9rem) 0;position:relative}
+
+/* ---------- Buttons ---------- */
+.btn{
+  --bg:var(--ink);--fg:var(--ivory);
+  display:inline-flex;align-items:center;gap:.65em;
+  background:var(--bg);color:var(--fg);
+  padding:.95em 1.7em;border-radius:100px;
+  font-weight:600;font-size:.95rem;letter-spacing:.01em;
+  border:1px solid var(--bg);cursor:pointer;
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease),background .3s,color .3s;
+  will-change:transform;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 30px -14px rgba(33,26,29,.6)}
+.btn .arrow{transition:transform .4s var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+.btn--brass{--bg:var(--brass);--fg:#231a10;border-color:var(--brass)}
+.btn--ghost{--bg:transparent;--fg:var(--ink);border-color:var(--line)}
+.btn--ghost:hover{--bg:transparent;box-shadow:none;border-color:var(--ink)}
+.btn--light{--bg:var(--ivory);--fg:var(--ink);border-color:var(--ivory)}
+
+/* ---------- Loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:2000;background:var(--espresso);
+  display:grid;place-items:center;transition:opacity .6s ease;
+}
+.loader-inner{display:flex;flex-direction:column;align-items:center;gap:1.8rem;width:min(360px,80vw)}
+.loader-name{font-family:"Fraunces",serif;color:var(--ivory);font-size:clamp(1.6rem,5vw,2.3rem);letter-spacing:.02em;opacity:0;animation:fadeUp .7s .15s var(--ease) forwards}
+.loader-name span{color:var(--brass);font-style:italic}
+.cut-line{position:relative;width:100%;height:2px;background:var(--line-light);overflow:visible}
+.cut-line .filled{position:absolute;inset:0;width:0;background:var(--brass);animation:cut 1.9s .25s var(--ease) forwards}
+.scissors{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);color:var(--ivory);animation:travel 1.9s .25s var(--ease) forwards}
+.scissors svg{display:block}
+.scissors .blade{transform-box:fill-box;transform-origin:22px 12px;animation:snip .38s .25s ease-in-out infinite}
+.loader-tag{font-family:"Space Mono",monospace;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(247,241,233,.5);opacity:0;animation:fadeUp .7s .5s var(--ease) forwards}
+@keyframes cut{to{width:100%}}
+@keyframes travel{from{left:0}to{left:100%}}
+@keyframes snip{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+/* curtain reveal */
+.curtain{position:fixed;inset:0;z-index:1999;background:var(--espresso);transform:translateY(0);pointer-events:none}
+body.loaded #loader{opacity:0;pointer-events:none}
+body.loaded .curtain{transform:translateY(-100%);transition:transform 1s .1s var(--ease)}
+
+/* ---------- Nav ---------- */
+header.nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem clamp(1rem,4vw,2.4rem);
+  transition:background .45s var(--ease),padding .45s var(--ease),box-shadow .45s var(--ease),border-color .45s;
+  border-bottom:1px solid transparent;
+}
+header.nav.scrolled{background:rgba(247,241,233,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 6px 24px -18px rgba(33,26,29,.5)}
+.brand{display:flex;align-items:center;gap:.75rem;font-family:"Fraunces",serif;font-size:1.25rem;color:var(--ink);transition:color .4s}
+.brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--brass)}
+.brand b{font-weight:500}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a.link{font-size:.92rem;font-weight:500;position:relative;color:var(--ink);transition:color .3s}
+.nav-links a.link::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:1.5px;background:var(--brass);transition:width .35s var(--ease)}
+.nav-links a.link:hover::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:1.1rem}
+.lang{display:flex;gap:.2rem;font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.12em;border:1px solid var(--line);border-radius:100px;padding:.25rem;background:rgba(247,241,233,.5)}
+.lang button{background:none;border:none;cursor:pointer;padding:.3rem .6rem;border-radius:100px;color:var(--ink);font-family:inherit;font-size:inherit;letter-spacing:inherit;transition:.3s}
+.lang button.on{background:var(--ink);color:var(--ivory)}
+.account{font-size:.88rem;font-weight:500;display:flex;align-items:center;gap:.4rem;color:var(--ink)}
+.account:hover{color:var(--brass-deep)}
+.menu-toggle{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:.4rem}
+.menu-toggle span{width:24px;height:2px;background:var(--ink);transition:.35s var(--ease);display:block}
+
+/* hero over-dark nav variant */
+header.nav:not(.scrolled) .brand,
+header.nav:not(.scrolled) .nav-links a.link,
+header.nav:not(.scrolled) .account{color:var(--ivory)}
+header.nav:not(.scrolled) .menu-toggle span{background:var(--ivory)}
+header.nav:not(.scrolled) .lang{border-color:var(--line-light);background:rgba(0,0,0,.15)}
+header.nav:not(.scrolled) .lang button{color:var(--ivory)}
+header.nav:not(.scrolled) .lang button.on{background:var(--ivory);color:var(--ink)}
+
+/* ---------- Hero (split / framed) ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--espresso)}
+.hero-bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 82% 18%,rgba(189,138,82,.20),transparent 58%),
+    radial-gradient(100% 100% at 0% 100%,rgba(169,99,106,.16),transparent 55%);
+}
+.hero-bg::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:radial-gradient(rgba(247,241,233,.05) 1px,transparent 1px);background-size:22px 22px;}
+.hero-inner{position:relative;z-index:2;width:min(1200px,92vw);margin-inline:auto;flex:1;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,4.5rem);align-items:center;
+  padding-block:clamp(7rem,12vw,9rem) clamp(2rem,5vw,3rem);}
+.hero-text .eyebrow{color:var(--blush)}
+.hero-text .eyebrow::before{background:var(--blush)}
+.hero h1{color:var(--ivory);font-size:clamp(2.3rem,5.4vw,4.6rem);font-weight:340;max-width:14ch;margin:1.1rem 0 1.4rem}
+.hero h1 em{font-style:italic;color:var(--brass)}
+.hero p.lead{color:rgba(247,241,233,.9);font-size:clamp(1rem,1.4vw,1.18rem);max-width:46ch;margin-bottom:2.2rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+/* framed figure — image displayed small enough to stay crisp */
+.hero-figure{position:relative;justify-self:end;width:100%;max-width:520px}
+.hero-figure::before{content:"";position:absolute;inset:-14px -14px auto auto;width:100%;height:100%;
+  border:1px solid var(--brass);border-radius:20px;transform:translate(14px,-14px);opacity:.55}
+.hero-figure img{position:relative;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:18px;
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.7);filter:saturate(1.04) contrast(1.03);
+  animation:figIn 1.1s .1s var(--ease) both}
+@keyframes figIn{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.hero-figure .fig-tag{position:absolute;left:-16px;bottom:22px;z-index:2;background:var(--ivory);color:var(--ink);
+  border-radius:12px;padding:.7rem 1rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:.6rem}
+.hero-figure .fig-tag b{font-family:"Fraunces",serif;font-size:1.25rem;color:var(--brass-deep)}
+.hero-figure .fig-tag span{font-family:"Space Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.hero-strip{position:relative;z-index:2;width:min(1200px,92vw);margin:0 auto;
+  border-top:1px solid var(--line-light);display:grid;grid-template-columns:repeat(3,1fr)}
+.hero-strip .cell{padding:1.3rem .3rem;color:var(--ivory)}
+.hero-strip .cell:not(:last-child){border-right:1px solid var(--line-light)}
+.hero-strip .k{font-family:"Space Mono",monospace;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--blush);display:block;margin-bottom:.35rem}
+.hero-strip .v{font-family:"Fraunces",serif;font-size:clamp(.95rem,1.6vw,1.3rem)}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+
+/* ---------- Reveal ---------- */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+
+/* ---------- Intro / About ---------- */
+.intro{background:var(--porcelain)}
+.intro-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,6vw,5rem);align-items:center}
+.intro h2{font-size:clamp(2rem,4.4vw,3.4rem);margin:1.1rem 0 1.4rem;max-width:14ch}
+.intro h2 em{font-style:italic;color:var(--brass-deep)}
+.intro p{max-width:46ch;margin-bottom:1.1rem;color:#4a3f43}
+.intro .sign{font-family:"Fraunces",serif;font-style:italic;font-size:1.4rem;color:var(--ink);margin-top:1.6rem}
+.intro-media{position:relative}
+.intro-media img{border-radius:var(--r);box-shadow:var(--shadow);width:100%;aspect-ratio:4/5;object-fit:cover}
+.intro-media .badge{
+  position:absolute;bottom:-22px;left:-22px;background:var(--ink);color:var(--ivory);
+  padding:1.1rem 1.3rem;border-radius:var(--r);text-align:center;box-shadow:var(--shadow);
+}
+.intro-media .badge b{font-family:"Fraunces",serif;font-size:1.8rem;display:block;color:var(--brass)}
+.intro-media .badge span{font-family:"Space Mono",monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase}
+.pills{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem}
+.pill{font-size:.8rem;font-weight:500;padding:.5em 1em;border:1px solid var(--line);border-radius:100px;background:var(--ivory)}
+
+/* ---------- Section head ---------- */
+.head{max-width:60ch}
+.head h2{font-size:clamp(2rem,4.6vw,3.6rem);margin-top:.9rem}
+.head h2 em{font-style:italic;color:var(--brass-deep)}
+.head.center{margin-inline:auto;text-align:center}
+.head.center .eyebrow{justify-content:center}
+
+/* ---------- Gallery ---------- */
+.gallery{background:var(--ivory)}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:1rem;margin-top:3rem}
+.g-item{position:relative;overflow:hidden;border-radius:var(--r);cursor:pointer;background:var(--porcelain)}
+.g-item img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease),filter .6s}
+.g-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(20,15,18,.5));opacity:0;transition:opacity .5s}
+.g-item .zoom{position:absolute;bottom:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(247,241,233,.92);display:grid;place-items:center;transform:scale(.6);opacity:0;transition:.5s var(--ease);color:var(--ink)}
+.g-item:hover img{transform:scale(1.09)}
+.g-item:hover::after{opacity:1}
+.g-item:hover .zoom{transform:scale(1);opacity:1}
+.g-item.tall{grid-row:span 2}
+.g-item.wide{grid-column:span 2}
+
+/* ---------- Lightbox ---------- */
+#lightbox{position:fixed;inset:0;z-index:1500;background:rgba(20,15,18,.94);display:none;place-items:center;padding:4vw}
+#lightbox.on{display:grid}
+#lightbox img{max-width:90vw;max-height:82vh;border-radius:8px;box-shadow:0 30px 80px -20px #000;animation:lbIn .5s var(--ease)}
+@keyframes lbIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.lb-btn{position:absolute;background:rgba(247,241,233,.12);border:1px solid var(--line-light);color:var(--ivory);width:52px;height:52px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:grid;place-items:center;transition:.3s;backdrop-filter:blur(6px)}
+.lb-btn:hover{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.lb-close{top:4vw;right:4vw}
+.lb-prev{left:3vw;top:50%;transform:translateY(-50%)}
+.lb-next{right:3vw;top:50%;transform:translateY(-50%)}
+.lb-count{position:absolute;bottom:4vw;left:50%;transform:translateX(-50%);color:rgba(247,241,233,.7);font-family:"Space Mono",monospace;font-size:.75rem;letter-spacing:.2em}
+
+/* ---------- Testimonials ---------- */
+.testi{background:var(--espresso);color:var(--ivory)}
+.testi .eyebrow{color:var(--blush)}
+.testi .eyebrow::before{background:var(--blush)}
+.testi .head h2{color:var(--ivory)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:3rem}
+.t-card{background:var(--espresso-2);border:1px solid var(--line-light);border-radius:var(--r);padding:2.2rem 2rem;display:flex;flex-direction:column;gap:1.2rem;transition:transform .5s var(--ease),border-color .5s}
+.t-card:hover{transform:translateY(-6px);border-color:var(--brass)}
+.t-card .quote-mark{font-family:"Fraunces",serif;font-size:3.2rem;line-height:.5;color:var(--brass);height:24px}
+.t-card p{color:rgba(247,241,233,.9);font-size:1.02rem}
+.stars{color:var(--brass);letter-spacing:.15em;font-size:.9rem}
+.t-card .who{margin-top:auto;display:flex;align-items:center;gap:.8rem;padding-top:.6rem;border-top:1px solid var(--line-light)}
+.t-card .who .av{width:40px;height:40px;border-radius:50%;background:var(--brass);color:var(--ink);display:grid;place-items:center;font-family:"Fraunces",serif;font-weight:600}
+.t-card .who b{font-weight:600}
+.t-card .who span{display:block;font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blush)}
+
+/* ---------- Team ---------- */
+.team{background:var(--porcelain);text-align:center}
+.team-card{max-width:460px;margin:3rem auto 0;background:var(--ivory);border-radius:20px;padding:2rem;box-shadow:var(--shadow);position:relative}
+.team-card .photo{width:180px;height:180px;border-radius:50%;object-fit:cover;margin:0 auto 1.4rem;border:4px solid var(--blush-soft)}
+.team-card h3{font-size:2rem}
+.team-card .role{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-deep);margin:.5rem 0 1.1rem;display:block}
+.team-card p{color:#4a3f43;max-width:36ch;margin:0 auto 1.4rem}
+
+/* ---------- Location & hours ---------- */
+.location{background:var(--ivory)}
+.loc-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1.6rem;margin-top:3rem}
+.map-card{border-radius:var(--r);overflow:hidden;position:relative;min-height:420px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.map-card iframe{width:100%;height:100%;min-height:420px;border:0;filter:grayscale(.25) contrast(1.02)}
+.map-float{position:absolute;left:18px;bottom:18px;right:18px;background:rgba(247,241,233,.94);backdrop-filter:blur(8px);border-radius:12px;padding:1.1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;box-shadow:var(--shadow)}
+.map-float .addr b{font-family:"Fraunces",serif;font-size:1.1rem}
+.map-float .addr span{font-size:.86rem;color:#5a4f53}
+.info-col{display:flex;flex-direction:column;gap:1.2rem}
+.card{background:var(--porcelain);border-radius:var(--r);padding:1.8rem;border:1px solid var(--line)}
+.card.dark{background:var(--espresso);color:var(--ivory);border-color:var(--line-light)}
+.card h3{font-size:1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.card.dark h3{color:var(--ivory)}
+.hours{font-family:"Space Mono",monospace;font-size:.85rem}
+.hours .row{display:flex;justify-content:space-between;padding:.55rem 0;border-bottom:1px dashed var(--line-light)}
+.hours .row:last-child{border-bottom:none}
+.hours .row.today{color:var(--brass)}
+.hours .row .closed{color:var(--rose)}
+.hours .badge-open{display:inline-flex;align-items:center;gap:.5rem;background:rgba(189,138,82,.15);color:var(--brass);font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;padding:.4rem .8rem;border-radius:100px;margin-bottom:1rem}
+.hours .badge-open .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);animation:pulse 1.8s infinite}
+.contact-list{list-style:none;display:flex;flex-direction:column;gap:1rem}
+.contact-list li{display:flex;gap:.9rem;align-items:flex-start;font-size:.98rem}
+.contact-list .ic{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--ivory);display:grid;place-items:center;color:var(--brass-deep)}
+.contact-list span.lbl{font-family:"Space Mono",monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#8a7d72;display:block}
+.contact-list a:hover,.contact-list b{color:var(--brass-deep)}
+.contact-list b{font-weight:600;color:var(--ink)}
+
+/* ---------- CTA band ---------- */
+.cta-band{background:var(--brass);color:#241a0f;text-align:center;padding:clamp(4rem,9vw,7rem) 0}
+.cta-band h2{font-size:clamp(2.2rem,5vw,4rem);max-width:18ch;margin:0 auto 1.4rem}
+.cta-band p{max-width:44ch;margin:0 auto 2.2rem;font-size:1.1rem;color:#3a2c17}
+.cta-band .promo{display:inline-block;background:#241a0f;color:var(--brass);font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;padding:.5rem 1.1rem;border-radius:100px;margin-bottom:1.6rem}
+
+/* ---------- Footer ---------- */
+footer{background:var(--ink);color:rgba(247,241,233,.7);padding:4rem 0 2rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--line-light)}
+.foot-brand{display:flex;align-items:center;gap:.8rem;color:var(--ivory);font-family:"Fraunces",serif;font-size:1.4rem;margin-bottom:1rem}
+.foot-brand img{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brass)}
+.foot-col h4{font-family:"Space Mono",monospace;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);margin-bottom:1.1rem;font-weight:700}
+.foot-col a,.foot-col p{display:block;color:rgba(247,241,233,.7);margin-bottom:.6rem;font-size:.92rem;transition:color .3s}
+.foot-col a:hover{color:var(--ivory)}
+.foot-bottom{padding-top:1.6rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.8rem;font-family:"Space Mono",monospace;letter-spacing:.05em;color:rgba(247,241,233,.5)}
+.foot-bottom a:hover{color:var(--brass)}
+
+/* ---------- Back to top ---------- */
+#toTop{position:fixed;bottom:1.5rem;right:1.5rem;z-index:800;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--ivory);border:none;cursor:pointer;display:grid;place-items:center;opacity:0;transform:translateY(20px);transition:.4s var(--ease);box-shadow:var(--shadow)}
+#toTop.show{opacity:1;transform:none}
+#toTop:hover{background:var(--brass);color:var(--ink)}
+
+/* ---------- Responsive ---------- */
+/* large tablet / small laptop */
+@media(max-width:1080px){
+  .nav-links{gap:1.4rem}
+  .nav-links a.link{font-size:.86rem}
+  .account span{display:none}
+}
+/* stack hero + two-col sections */
+@media(max-width:900px){
+  .hero{min-height:auto}
+  .hero-inner{grid-template-columns:1fr;gap:2.2rem;padding-block:9rem 2.5rem;text-align:center}
+  .hero-text .eyebrow{justify-content:center}
+  .hero h1{max-width:100%;margin-inline:auto}
+  .hero p.lead{margin-inline:auto}
+  .hero-cta{justify-content:center}
+  .hero-figure{order:-1;justify-self:center;max-width:360px}
+  .hero-figure::before{display:none}
+  .hero-figure img{aspect-ratio:16/11}
+  .intro-grid{grid-template-columns:1fr}
+  .intro-media{order:-1;max-width:420px;margin-inline:auto}
+  .testi-grid{grid-template-columns:1fr;max-width:560px;margin-inline:auto}
+  .loc-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+/* nav → hamburger (many items, needs room) */
+@media(max-width:900px){
+  .nav-links{
+    position:fixed;inset:0 0 0 auto;width:min(82vw,330px);background:var(--espresso);
+    flex-direction:column;justify-content:center;align-items:flex-start;gap:1.5rem;
+    padding:2rem 2.4rem;transform:translateX(100%);transition:transform .5s var(--ease);z-index:950;
+    box-shadow:-30px 0 60px -20px rgba(0,0,0,.5);
+  }
+  .nav-links.open{transform:translateX(0)}
+  .nav-links a.link{color:var(--ivory)!important;font-size:1.4rem;font-family:"Fraunces",serif}
+  .nav-links .btn{margin-top:1rem}
+  .menu-toggle{display:flex;z-index:960}
+  .menu-toggle.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-toggle.active span:nth-child(2){opacity:0}
+  .menu-toggle.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .menu-toggle.active span{background:var(--ivory)!important}
+  .account{display:none}
+}
+/* gallery: 2 columns */
+@media(max-width:900px){
+  .gallery-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:200px}
+  .g-item.wide{grid-column:span 2}
+  .g-item.tall{grid-row:span 1}
+}
+/* phones */
+@media(max-width:640px){
+  .section{padding-block:clamp(3.5rem,12vw,5rem)}
+  .hero-strip{grid-template-columns:1fr}
+  .hero-strip .cell{padding:1rem .3rem;text-align:center}
+  .hero-strip .cell:not(:last-child){border-right:none;border-bottom:1px solid var(--line-light)}
+  .hero-figure .fig-tag{left:8px}
+  .intro-media .badge{left:0}
+  .gallery-grid{grid-template-columns:1fr;grid-auto-rows:66vw;max-width:440px;margin-inline:auto}
+  .g-item.wide,.g-item.tall{grid-column:auto;grid-row:auto}
+  .foot-grid{grid-template-columns:1fr;gap:2rem}
+  .foot-bottom{flex-direction:column;gap:.6rem;text-align:center;justify-content:center}
+  .map-float{flex-direction:column;align-items:flex-start;gap:.9rem}
+  .map-float .btn{width:100%;justify-content:center}
+  .lb-prev{left:1rem}.lb-next{right:1rem}
+  .lb-close{top:1.2rem;right:1.2rem}
+  .team-card{padding:1.6rem}
+}
+/* very small */
+@media(max-width:380px){
+  .brand span{display:none}
+  .card{padding:1.3rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+  .hero-figure img{clip-path:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-name">Coiffure <span>Nefdt</span></div>
+    <div class="cut-line">
+      <div class="filled"></div>
+      <div class="scissors">
+        <svg width="30" height="24" viewBox="0 0 44 24" fill="none">
+          <circle cx="7" cy="6" r="4.5" stroke="currentColor" stroke-width="2"/>
+          <circle cx="7" cy="18" r="4.5" stroke="currentColor" stroke-width="2"/>
+          <path class="blade" d="M11 6 L42 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11 18 L42 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="loader-tag" data-de="Sevelen · seit Jahren dein Coiffeur" data-en="Sevelen · your hairdresser for years">Sevelen · seit Jahren dein Coiffeur</div>
+  </div>
+</div>
+<div class="curtain"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a href="#top" class="brand"><img src="images/logo.png" alt="Coiffure Nefdt Logo"><span>Coiffure&nbsp;<b>Nefdt</b></span></a>
+  <nav class="nav-links" id="navLinks">
+    <a class="link" href="#about" data-de="Salon" data-en="Salon">Salon</a>
+    <a class="link" href="#gallery" data-de="Galerie" data-en="Gallery">Galerie</a>
+    <a class="link" href="#testimonials" data-de="Stimmen" data-en="Reviews">Stimmen</a>
+    <a class="link" href="#team" data-de="Team" data-en="Team">Team</a>
+    <a class="link" href="#location" data-de="Standort" data-en="Location">Standort</a>
+    <a class="btn btn--brass" href="https://salonkee.ch/salon/coiffure-nefdt/widget/service?mode=sb&lang=de" target="_blank" rel="noopener" data-de="Jetzt buchen" data-en="Book now">Jetzt buchen</a>
+  </nav>
+  <div class="nav-right">
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button data-lang="de" class="on">DE</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <a class="account" href="https://salonkee.ch/profile?mode=sb&lang=de&salon=coiffure-nefdt" target="_blank" rel="noopener" data-de="Mein Konto" data-en="My account">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span data-de="Mein Konto" data-en="My account">Mein Konto</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menü"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="eyebrow" data-de="Coiffure Nefdt — Sevelen SG" data-en="Coiffure Nefdt — Sevelen SG">Coiffure Nefdt — Sevelen SG</span>
+      <h1 data-de="Persönliche Coiffure im Herzen von <em>Sevelen</em>." data-en="Personal hairdressing in the heart of <em>Sevelen</em>.">Persönliche Coiffure im Herzen von <em>Sevelen</em>.</h1>
+      <p class="lead" data-de="Bei Connie bist du keine Nummer. Ehrliche Beratung, sorgfältige Schnitte und ein Ort, an dem sich Gross und Klein wohlfühlen." data-en="At Connie's you're never just a number. Honest advice, careful cuts and a place where young and old feel at home.">Bei Connie bist du keine Nummer. Ehrliche Beratung, sorgfältige Schnitte und ein Ort, an dem sich Gross und Klein wohlfühlen.</p>
+      <div class="hero-cta">
+        <a class="btn btn--brass" href="https://salonkee.ch/salon/coiffure-nefdt/widget/service?mode=sb&lang=de" target="_blank" rel="noopener">
+          <span data-de="Termin buchen" data-en="Book appointment">Termin buchen</span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="btn btn--light" href="#location" data-de="Öffnungszeiten" data-en="Opening hours">Öffnungszeiten</a>
+      </div>
+    </div>
+    <div class="hero-figure">
+      <img src="images/hero.jpg" alt="Coiffure Nefdt Salon in Sevelen" fetchpriority="high">
+      <div class="fig-tag"><b>5.0</b><span data-de="Top<br>bewertet" data-en="Top<br>rated">Top<br>bewertet</span></div>
+    </div>
+  </div>
+  <div class="hero-strip">
+    <div class="cell"><span class="k" data-de="Adresse" data-en="Address">Adresse</span><span class="v">Gärbistrasse 14, Sevelen</span></div>
+    <div class="cell"><span class="k" data-de="Heute geöffnet" data-en="Open today">Heute geöffnet</span><span class="v" id="stripHours">08:00 – 18:00</span></div>
+    <div class="cell"><span class="k" data-de="Telefon" data-en="Phone">Telefon</span><span class="v">+41 79 824 85 31</span></div>
+  </div>
+  <div class="scroll-hint"><span class="dot"></span><span data-de="Nach unten" data-en="Scroll">Nach unten</span></div>
+</section>
+
+<!-- ============ ABOUT / INTRO ============ -->
+<section class="section intro" id="about">
+  <div class="wrap intro-grid">
+    <div class="intro-text reveal">
+      <span class="eyebrow" data-de="Willkommen" data-en="Welcome">Willkommen</span>
+      <h2 data-de="Ein Salon, der sich wie <em>Zuhause</em> anfühlt." data-en="A salon that feels like <em>home</em>.">Ein Salon, der sich wie <em>Zuhause</em> anfühlt.</h2>
+      <p data-de="Coiffure Nefdt ist ein kleiner, persönlicher Salon in Sevelen. Hier nimmt sich Connie Zeit für dich – sie hört zu, berät ehrlich und arbeitet, bis das Ergebnis wirklich sitzt." data-en="Coiffure Nefdt is a small, personal salon in Sevelen. Here Connie takes her time – she listens, advises honestly and works until the result is truly right.">Coiffure Nefdt ist ein kleiner, persönlicher Salon in Sevelen. Hier nimmt sich Connie Zeit für dich – sie hört zu, berät ehrlich und arbeitet, bis das Ergebnis wirklich sitzt.</p>
+      <p data-de="Ob frischer Schnitt, neue Farbe oder der erste Coiffeurbesuch der Kleinen: Du bist in geübten, freundlichen Händen." data-en="Whether a fresh cut, a new colour or a child's very first visit: you are in skilled, friendly hands.">Ob frischer Schnitt, neue Farbe oder der erste Coiffeurbesuch der Kleinen: Du bist in geübten, freundlichen Händen.</p>
+      <div class="pills">
+        <span class="pill" data-de="✂ Damen & Herren" data-en="✂ Women & Men">✂ Damen & Herren</span>
+        <span class="pill" data-de="🎨 Farbe & Strähnen" data-en="🎨 Colour & Highlights">🎨 Farbe & Strähnen</span>
+        <span class="pill" data-de="🧒 Kinderschnitt" data-en="🧒 Kids' cuts">🧒 Kinderschnitt</span>
+        <span class="pill" data-de="💬 Ehrliche Beratung" data-en="💬 Honest advice">💬 Ehrliche Beratung</span>
+      </div>
+      <p class="sign">— Connie</p>
+    </div>
+    <div class="intro-media reveal d2">
+      <img src="images/gallery3.jpg" alt="Im Salon von Coiffure Nefdt">
+      <div class="badge"><b>5.0</b><span data-de="Kundenbewertung" data-en="Client rating">Kundenbewertung</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="section gallery" id="gallery">
+  <div class="wrap">
+    <div class="head center reveal">
+      <span class="eyebrow" data-de="Galerie" data-en="Gallery">Galerie</span>
+      <h2 data-de="Ein Blick auf unsere <em>Arbeit</em>" data-en="A look at our <em>work</em>">Ein Blick auf unsere <em>Arbeit</em></h2>
+    </div>
+    <div class="gallery-grid reveal d1" id="galleryGrid">
+      <div class="g-item wide tall" data-i="0"><img src="images/gallery1.jpg" alt="Frisur Galerie 1" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="1"><img src="images/gallery2.jpg" alt="Frisur Galerie 2" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="2"><img src="images/gallery4.jpg" alt="Frisur Galerie 3" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item tall" data-i="3"><img src="images/gallery5.jpg" alt="Frisur Galerie 4" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="4"><img src="images/gallery6.jpg" alt="Frisur Galerie 5" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="5"><img src="images/gallery7.jpg" alt="Frisur Galerie 6" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item wide" data-i="6"><img src="images/gallery8.jpg" alt="Frisur Galerie 7" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="7"><img src="images/gallery9.jpg" alt="Frisur Galerie 8" loading="lazy"><span class="zoom">＋</span></div>
+      <div class="g-item" data-i="8"><img src="images/gallery3.jpg" alt="Frisur Galerie 9" loading="lazy"><span class="zoom">＋</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="section testi" id="testimonials">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow" data-de="Testimonials" data-en="Testimonials">Testimonials</span>
+      <h2 data-de="Was unsere Kunden <em>sagen</em>" data-en="What our clients <em>say</em>">Was unsere Kunden <em>sagen</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="t-card reveal d1">
+        <div class="quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p>Conni made sure during the cut that I was happy with the result and she communicated really well during. I can warmly recommend her.</p>
+        <div class="who"><div class="av">M</div><div><b>Minttu</b><span data-de="Kundin" data-en="Client">Kundin</span></div></div>
+      </div>
+      <div class="t-card reveal d2">
+        <div class="quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p>Ich war dort mit meiner 3-jährigen Tochter. Bin sehr zufrieden wie immer. Conny kann die kleinen Kinder sehr gut motivieren und sie fühlen sich beim Haarschneiden wohl. Wirklich super!</p>
+        <div class="who"><div class="av">S</div><div><b>Santos</b><span data-de="Kunde" data-en="Client">Kunde</span></div></div>
+      </div>
+      <div class="t-card reveal d3">
+        <div class="quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p>Connie ist sehr nett und sehr professionell. Sie hat mich sehr gut beraten und ich bin sehr zufrieden mit meiner Frisur! Tip top!</p>
+        <div class="who"><div class="av">D</div><div><b>Delphine</b><span data-de="Kundin" data-en="Client">Kundin</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section class="section team" id="team">
+  <div class="wrap">
+    <div class="head center reveal">
+      <span class="eyebrow" data-de="Unser Team" data-en="Our team">Unser Team</span>
+      <h2 data-de="Treffen Sie das <em>Team</em>" data-en="Meet the <em>team</em>">Treffen Sie das <em>Team</em></h2>
+    </div>
+    <div class="team-card reveal d1">
+      <img class="photo" src="images/connie.jpg" alt="Connie – Hairstylist">
+      <h3>Connie</h3>
+      <span class="role" data-de="Hairstylist · Inhaberin" data-en="Hairstylist · Owner">Hairstylist · Inhaberin</span>
+      <p data-de="Herz und Hände von Coiffure Nefdt. Connie schneidet, färbt und berät mit Geduld und einem Auge fürs Detail – von der klassischen Frisur bis zum Lieblingslook der Kleinsten." data-en="The heart and hands of Coiffure Nefdt. Connie cuts, colours and advises with patience and an eye for detail – from classic styles to the little ones' favourite look.">Herz und Hände von Coiffure Nefdt. Connie schneidet, färbt und berät mit Geduld und einem Auge fürs Detail – von der klassischen Frisur bis zum Lieblingslook der Kleinsten.</p>
+      <a class="btn btn--brass" href="https://salonkee.ch/salon/coiffure-nefdt/widget/service?mode=sb&lang=de" target="_blank" rel="noopener">
+        <span data-de="Termin bei Connie" data-en="Book with Connie">Termin bei Connie</span><span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCATION & HOURS ============ -->
+<section class="section location" id="location">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow" data-de="Standort & Kontakt" data-en="Location & contact">Standort & Kontakt</span>
+      <h2 data-de="So findest du <em>uns</em>" data-en="How to <em>find us</em>">So findest du <em>uns</em></h2>
+    </div>
+    <div class="loc-grid">
+      <div class="map-card reveal d1">
+        <iframe title="Karte Coiffure Nefdt" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=9.47963%2C47.116151%2C9.49963%2C47.126151&layer=mapnik&marker=47.121151%2C9.48963"></iframe>
+        <div class="map-float">
+          <div class="addr"><b>Gärbistrasse 14</b><br><span>9475 Sevelen, Schweiz</span></div>
+          <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=47.121151,9.48963" target="_blank" rel="noopener">
+            <span data-de="Navigieren" data-en="Directions">Navigieren</span><span class="arrow">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="card dark reveal d2">
+          <h3 data-de="Öffnungszeiten" data-en="Opening hours">Öffnungszeiten</h3>
+          <div class="badge-open"><span class="dot"></span><span id="openState" data-de="Jetzt geöffnet" data-en="Open now">Jetzt geöffnet</span></div>
+          <div class="hours" id="hoursTable">
+            <div class="row" data-day="1"><span data-de="Montag" data-en="Monday">Montag</span><span>08:00 – 18:00</span></div>
+            <div class="row" data-day="2"><span data-de="Dienstag" data-en="Tuesday">Dienstag</span><span>08:00 – 18:00</span></div>
+            <div class="row" data-day="3"><span data-de="Mittwoch" data-en="Wednesday">Mittwoch</span><span>08:00 – 18:00</span></div>
+            <div class="row" data-day="4"><span data-de="Donnerstag" data-en="Thursday">Donnerstag</span><span>08:00 – 18:00</span></div>
+            <div class="row" data-day="5"><span data-de="Freitag" data-en="Friday">Freitag</span><span>08:00 – 18:00</span></div>
+            <div class="row" data-day="6"><span data-de="Samstag" data-en="Saturday">Samstag</span><span>08:00 – 13:00</span></div>
+            <div class="row" data-day="0"><span data-de="Sonntag" data-en="Sunday">Sonntag</span><span class="closed" data-de="Geschlossen" data-en="Closed">Geschlossen</span></div>
+          </div>
+        </div>
+        <div class="card reveal d3">
+          <h3 data-de="Kontakt" data-en="Contact">Kontakt</h3>
+          <ul class="contact-list">
+            <li>
+              <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <div><span class="lbl" data-de="Adresse" data-en="Address">Adresse</span><b>Gärbistrasse 14, 9475 Sevelen</b></div>
+            </li>
+            <li>
+              <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 5c0 8 7 15 15 15l1-4-5-2-2 2c-2-1-4-3-5-5l2-2-2-5-4 1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+              <div><span class="lbl" data-de="Telefon" data-en="Phone">Telefon</span><a href="tel:+41798248531"><b>+41 79 824 85 31</b></a></div>
+            </li>
+            <li>
+              <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <div><span class="lbl" data-de="E-Mail" data-en="Email">E-Mail</span><a href="mailto:coiffurenefdt@gmail.com"><b>coiffurenefdt@gmail.com</b></a></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section class="cta-band">
+  <div class="wrap">
+    <span class="promo reveal">★ 20% · Europa-Tag</span>
+    <h2 class="reveal d1" data-de="Bereit für deinen neuen Look?" data-en="Ready for your new look?">Bereit für deinen neuen Look?</h2>
+    <p class="reveal d2" data-de="Buche deinen Termin bequem online – in wenigen Klicks bei Connie." data-en="Book your appointment online – just a few clicks with Connie.">Buche deinen Termin bequem online – in wenigen Klicks bei Connie.</p>
+    <a class="btn reveal d3" style="--bg:#241a0f;--fg:var(--brass);border-color:#241a0f" href="https://salonkee.ch/salon/coiffure-nefdt/widget/service?mode=sb&lang=de" target="_blank" rel="noopener">
+      <span data-de="Jetzt Termin buchen" data-en="Book an appointment">Jetzt Termin buchen</span><span class="arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <div class="foot-brand"><img src="images/logo.png" alt="Coiffure Nefdt">Coiffure Nefdt</div>
+        <p data-de="Dein persönlicher Coiffeur in Sevelen SG. Schnitt, Farbe und Pflege mit Herz." data-en="Your personal hairdresser in Sevelen SG. Cuts, colour and care with heart.">Dein persönlicher Coiffeur in Sevelen SG. Schnitt, Farbe und Pflege mit Herz.</p>
+      </div>
+      <div class="foot-col">
+        <h4 data-de="Navigation" data-en="Navigation">Navigation</h4>
+        <a href="#about" data-de="Salon" data-en="Salon">Salon</a>
+        <a href="#gallery" data-de="Galerie" data-en="Gallery">Galerie</a>
+        <a href="#testimonials" data-de="Stimmen" data-en="Reviews">Stimmen</a>
+        <a href="#team">Team</a>
+        <a href="#location" data-de="Standort" data-en="Location">Standort</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-de="Kontakt" data-en="Contact">Kontakt</h4>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=47.121151,9.48963" target="_blank" rel="noopener">Gärbistrasse 14, Sevelen</a>
+        <a href="tel:+41798248531">+41 79 824 85 31</a>
+        <a href="mailto:coiffurenefdt@gmail.com">coiffurenefdt@gmail.com</a>
+        <a href="https://salonkee.ch/salon/coiffure-nefdt/widget/service?mode=sb&lang=de" target="_blank" rel="noopener" data-de="Termin buchen →" data-en="Book now →">Termin buchen →</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Coiffure Nefdt · Sevelen</span>
+      <span data-de="Design mit ♥ · Buchung über Salonkee" data-en="Design with ♥ · Booking via Salonkee">Design mit ♥ · Buchung über Salonkee</span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="Nach oben">↑</button>
+
+<!-- ============ LIGHTBOX ============ -->
+<div id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-btn lb-close" aria-label="Schliessen">✕</button>
+  <button class="lb-btn lb-prev" aria-label="Zurück">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button class="lb-btn lb-next" aria-label="Weiter">›</button>
+  <div class="lb-count" id="lbCount"></div>
+</div>
+
+<script>
+/* ---------- Loader ---------- */
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.body.classList.add('loaded'),2200);
+});
+/* safety fallback */
+setTimeout(()=>document.body.classList.add('loaded'),4000);
+
+/* ---------- Year ---------- */
+document.getElementById('year').textContent=new Date().getFullYear();
+
+/* ---------- Nav scroll state ---------- */
+const nav=document.getElementById('nav');
+const toTop=document.getElementById('toTop');
+const onScroll=()=>{
+  const y=window.scrollY;
+  nav.classList.toggle('scrolled',y>80);
+  toTop.classList.toggle('show',y>600);
+};
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ---------- Mobile menu ---------- */
+const menuToggle=document.getElementById('menuToggle');
+const navLinks=document.getElementById('navLinks');
+menuToggle.addEventListener('click',()=>{
+  const open=navLinks.classList.toggle('open');
+  menuToggle.classList.toggle('active',open);
+});
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  navLinks.classList.remove('open');menuToggle.classList.remove('active');
+}));
+
+/* ---------- Reveal on scroll ---------- */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.14,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- Opening hours highlight + open state ---------- */
+(function(){
+  const now=new Date();const day=now.getDay();const mins=now.getHours()*60+now.getMinutes();
+  const schedule={1:[480,1080],2:[480,1080],3:[480,1080],4:[480,1080],5:[480,1080],6:[480,780],0:null};
+  document.querySelectorAll('#hoursTable .row').forEach(r=>{
+    if(+r.dataset.day===day)r.classList.add('today');
+  });
+  const sc=schedule[day];const open=sc&&mins>=sc[0]&&mins<sc[1];
+  const stripHours=document.getElementById('stripHours');
+  const openState=document.getElementById('openState');
+  const badge=openState.closest('.badge-open');
+  if(!open){
+    if(openState){openState.dataset.de='Aktuell geschlossen';openState.dataset.en='Currently closed';openState.textContent=(document.documentElement.lang==='en')?'Currently closed':'Aktuell geschlossen';}
+    if(badge){badge.style.background='rgba(169,99,106,.15)';badge.style.color='#d98f97';badge.querySelector('.dot').style.background='#d98f97';}
+    if(stripHours&&!sc)stripHours.textContent=(document.documentElement.lang==='en')?'Closed':'Geschlossen';
+  }
+})();
+
+/* ---------- Language toggle ---------- */
+const langBtns=document.querySelectorAll('.lang button');
+function setLang(lang){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-de]').forEach(el=>{
+    const val=el.getAttribute('data-'+lang);
+    if(val!=null){ if(/[<]/.test(val))el.innerHTML=val; else el.textContent=val; }
+  });
+  langBtns.forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  try{localStorage.setItem('cn-lang',lang);}catch(e){}
+}
+langBtns.forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+try{const saved=localStorage.getItem('cn-lang');if(saved&&saved!=='de')setLang(saved);}catch(e){}
+
+/* ---------- Lightbox ---------- */
+const galItems=[...document.querySelectorAll('#galleryGrid .g-item img')];
+const srcs=galItems.map(i=>i.getAttribute('src'));
+const lb=document.getElementById('lightbox');
+const lbImg=document.getElementById('lbImg');
+const lbCount=document.getElementById('lbCount');
+let cur=0;
+function openLb(i){cur=i;lbImg.src=srcs[i];lbCount.textContent=(i+1)+' / '+srcs.length;lb.classList.add('on');document.body.style.overflow='hidden';}
+function closeLb(){lb.classList.remove('on');document.body.style.overflow='';}
+function nav_(d){cur=(cur+d+srcs.length)%srcs.length;lbImg.src=srcs[cur];lbCount.textContent=(cur+1)+' / '+srcs.length;}
+document.querySelectorAll('#galleryGrid .g-item').forEach((it,i)=>it.addEventListener('click',()=>openLb(i)));
+document.querySelector('.lb-close').addEventListener('click',closeLb);
+document.querySelector('.lb-next').addEventListener('click',()=>nav_(1));
+document.querySelector('.lb-prev').addEventListener('click',()=>nav_(-1));
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+document.addEventListener('keydown',e=>{
+  if(!lb.classList.contains('on'))return;
+  if(e.key==='Escape')closeLb();
+  if(e.key==='ArrowRight')nav_(1);
+  if(e.key==='ArrowLeft')nav_(-1);
+});
+</script>
+</body>
+</html>
